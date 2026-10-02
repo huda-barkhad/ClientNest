@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "date": "2026-10-02",
+    "group": {
+      "title": "Amina Ali",
+      "company": "Orchid Studio",
+      "email": "amina@example.com"
+    },
+    "record": {
+      "title": "Website discovery",
+      "followUp": "2026-10-02",
+      "amount": "250",
+      "notes": "Schedule a discovery call."
+    },
+    "status": "Lead"
+  }
+]

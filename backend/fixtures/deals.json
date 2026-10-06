@@ -13,5 +13,20 @@
       "notes": "Schedule a discovery call."
     },
     "status": "Lead"
+  },
+  {
+    "date": "2026-10-06",
+    "group": {
+      "title": "Omar Noor",
+      "company": "Harbor Labs",
+      "email": "omar@example.com"
+    },
+    "record": {
+      "title": "Onboarding package",
+      "followUp": "2026-10-06",
+      "amount": "375",
+      "notes": "Confirm scope with the buyer."
+    },
+    "status": "Qualified"
   }
 ]

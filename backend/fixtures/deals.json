@@ -28,5 +28,20 @@
       "notes": "Confirm scope with the buyer."
     },
     "status": "Qualified"
+  },
+  {
+    "date": "2026-10-11",
+    "group": {
+      "title": "Sara Hassan",
+      "company": "Cedar Works",
+      "email": "sara@example.com"
+    },
+    "record": {
+      "title": "Quarterly review",
+      "followUp": "2026-10-11",
+      "amount": "500",
+      "notes": "Share pricing options."
+    },
+    "status": "Proposal"
   }
 ]

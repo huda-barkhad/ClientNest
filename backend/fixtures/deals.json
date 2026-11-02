@@ -58,5 +58,20 @@
       "notes": "Review the proposal together."
     },
     "status": "Won"
+  },
+  {
+    "date": "2026-11-02",
+    "group": {
+      "title": "Omar Noor",
+      "company": "Harbor Labs",
+      "email": "omar@example.com"
+    },
+    "record": {
+      "title": "Content workshop",
+      "followUp": "2026-11-02",
+      "amount": "750",
+      "notes": "Schedule a discovery call."
+    },
+    "status": "Lost"
   }
 ]

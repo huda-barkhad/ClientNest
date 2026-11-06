@@ -73,5 +73,20 @@
       "notes": "Schedule a discovery call."
     },
     "status": "Lost"
+  },
+  {
+    "date": "2026-11-06",
+    "group": {
+      "title": "Sara Hassan",
+      "company": "Cedar Works",
+      "email": "sara@example.com"
+    },
+    "record": {
+      "title": "Product audit",
+      "followUp": "2026-11-06",
+      "amount": "875",
+      "notes": "Confirm scope with the buyer."
+    },
+    "status": "Lead"
   }
 ]

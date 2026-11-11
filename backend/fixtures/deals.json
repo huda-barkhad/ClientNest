@@ -88,5 +88,20 @@
       "notes": "Confirm scope with the buyer."
     },
     "status": "Lead"
+  },
+  {
+    "date": "2026-11-11",
+    "group": {
+      "title": "Amina Ali",
+      "company": "Orchid Studio",
+      "email": "amina@example.com"
+    },
+    "record": {
+      "title": "Landing page",
+      "followUp": "2026-11-11",
+      "amount": "1000",
+      "notes": "Share pricing options."
+    },
+    "status": "Qualified"
   }
 ]

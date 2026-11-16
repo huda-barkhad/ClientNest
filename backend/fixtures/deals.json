@@ -103,5 +103,20 @@
       "notes": "Share pricing options."
     },
     "status": "Qualified"
+  },
+  {
+    "date": "2026-11-16",
+    "group": {
+      "title": "Omar Noor",
+      "company": "Harbor Labs",
+      "email": "omar@example.com"
+    },
+    "record": {
+      "title": "Design system",
+      "followUp": "2026-11-16",
+      "amount": "1125",
+      "notes": "Review the proposal together."
+    },
+    "status": "Proposal"
   }
 ]

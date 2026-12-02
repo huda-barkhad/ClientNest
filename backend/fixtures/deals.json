@@ -118,5 +118,20 @@
       "notes": "Review the proposal together."
     },
     "status": "Proposal"
+  },
+  {
+    "date": "2026-12-02",
+    "group": {
+      "title": "Sara Hassan",
+      "company": "Cedar Works",
+      "email": "sara@example.com"
+    },
+    "record": {
+      "title": "Research sprint",
+      "followUp": "2026-12-02",
+      "amount": "1250",
+      "notes": "Schedule a discovery call."
+    },
+    "status": "Won"
   }
 ]

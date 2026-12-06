@@ -133,5 +133,20 @@
       "notes": "Schedule a discovery call."
     },
     "status": "Won"
+  },
+  {
+    "date": "2026-12-06",
+    "group": {
+      "title": "Amina Ali",
+      "company": "Orchid Studio",
+      "email": "amina@example.com"
+    },
+    "record": {
+      "title": "Monthly retainer",
+      "followUp": "2026-12-06",
+      "amount": "1375",
+      "notes": "Confirm scope with the buyer."
+    },
+    "status": "Lost"
   }
 ]

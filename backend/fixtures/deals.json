@@ -148,5 +148,20 @@
       "notes": "Confirm scope with the buyer."
     },
     "status": "Lost"
+  },
+  {
+    "date": "2026-12-11",
+    "group": {
+      "title": "Omar Noor",
+      "company": "Harbor Labs",
+      "email": "omar@example.com"
+    },
+    "record": {
+      "title": "Usability test",
+      "followUp": "2026-12-11",
+      "amount": "1500",
+      "notes": "Share pricing options."
+    },
+    "status": "Lead"
   }
 ]

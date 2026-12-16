@@ -163,5 +163,20 @@
       "notes": "Share pricing options."
     },
     "status": "Lead"
+  },
+  {
+    "date": "2026-12-16",
+    "group": {
+      "title": "Sara Hassan",
+      "company": "Cedar Works",
+      "email": "sara@example.com"
+    },
+    "record": {
+      "title": "Renewal meeting",
+      "followUp": "2026-12-16",
+      "amount": "1625",
+      "notes": "Review the proposal together."
+    },
+    "status": "Qualified"
   }
 ]

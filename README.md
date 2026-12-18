@@ -6,6 +6,14 @@ Organize client contacts, schedule follow-ups and track deals through the sales 
 
 ![Backend](https://github.com/huda-barkhad/ClientNest/actions/workflows/backend-ci.yml/badge.svg) ![Frontend](https://github.com/huda-barkhad/ClientNest/actions/workflows/frontend-ci.yml/badge.svg)
 
+## Explore ClientNest
+
+[Frontend](frontend/src/features/deals/) · [Backend](backend/app/) · [Controllers](backend/app/controllers/) · [Routes](backend/app/routes/) · [Models](backend/app/models/) · [Services](backend/app/services/) · [API reference](docs/api.md)
+
+**Follow a request**
+
+[routes/deals.mjs](backend/app/routes/deals.mjs) → [controllers/deals.mjs](backend/app/controllers/deals.mjs) → [services/deals.mjs](backend/app/services/deals.mjs) → [repositories/deals.mjs](backend/app/repositories/deals.mjs)
+
 ## What you can do
 
 - Manage contacts by name, company and email.

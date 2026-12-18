@@ -1,58 +1,71 @@
-# CommerceAI
+# ClientNest
 
-**Manage stock, compare products and reserve units at the current price.**
+**Customer relationship management SaaS**
 
-![Backend](https://github.com/Hudabark20/CommerceAI/actions/workflows/backend-ci.yml/badge.svg) ![Frontend](https://github.com/Hudabark20/CommerceAI/actions/workflows/frontend-ci.yml/badge.svg)
+Organize client contacts, schedule follow-ups and track deals through the sales pipeline.
 
-Next.js · Node.js 24+ · SQLite · OpenRouter · GitHub Actions
+![Backend](https://github.com/huda-barkhad/ClientNest/actions/workflows/backend-ci.yml/badge.svg) ![Frontend](https://github.com/huda-barkhad/ClientNest/actions/workflows/frontend-ci.yml/badge.svg)
 
-## Try it in a minute
+## What you can do
 
-Add eight linen totes at $32. Reserve one, then verify seven remain. The order keeps the price at reservation time.
+- Manage contacts by name, company and email.
+- Track opportunities from initial lead through proposal to Won or Lost.
+- Review due follow-ups, open pipeline value and closed sales in USD.
 
-Inventory is checked inside each reservation transaction. Product photos can populate draft titles and categories. Only an administrator can set the price and stock.
+## Try it locally
 
-## Run locally
+Install Node.js 24+ with npm. In one terminal, run the following from the project root.
 
-Install Node.js 24+ and npm. From the repository root, start the API in one terminal.
-
-```sh
+~~~sh
 cd backend
 npm run provision -- demo admin
+npm run seed -- demo
 npm start
-```
+~~~
 
-Copy the generated key privately. Start the UI in a second terminal from the repository root.
+Save the generated key privately. The optional seed imports three contacts and twelve deals once per workspace. In a second terminal, start the frontend from the project root.
 
-```sh
+~~~sh
 cd frontend
 npm ci
 npm run dev
-```
+~~~
 
-Open [localhost:3000](http://localhost:3000), enter your key and choose **Continue**. To test read-only access, run `npm run provision -- demo viewer` in backend. A different workspace name creates an isolated dataset.
+Open [localhost:3000](http://localhost:3000) and enter the key. Use a fresh workspace name instead of demo for an empty workspace. To add a viewer, run npm run provision -- demo viewer inside backend.
 
-## Optional AI
+## Walkthrough
 
-Copy [backend/.env.example](backend/.env.example) to `backend/.env`. Set `OPENROUTER_API_KEY` and `AI_DEFAULT_MODEL` to a JSON-capable model and select an image-capable AI_VISION_MODEL for draft extraction. Restart the API. Keep secrets out of the browser and version control. The core workflow works without a model.
+Create a contact and add a $1,200 opportunity. Move it to Proposal and then Won. Its value leaves the open pipeline and enters the won total.
 
-Which products are in stock under $40? Try this question after adding matching records. The model receives selected workspace data. Use synthetic data for testing.
+## How it works
 
-## Verification
+| Layer | Implementation |
+|---|---|
+| UI | Next.js App Router, React, feature components |
+| API | Node.js REST, controllers, role checks, validation |
+| Storage | SQLite, tenant-scoped repositories, migrations |
+| Assistant | Optional OpenRouter integration with scoped citations |
+| Tests | Node test runner, Playwright, GitHub Actions |
 
-```sh
+Copy [backend/.env.example](backend/.env.example) to backend/.env for optional AI. Set OPENROUTER_API_KEY and AI_DEFAULT_MODEL. The server sends selected records and questions to OpenRouter only on request. Keep keys private and use fictional data.
+
+## Checks
+
+~~~sh
 npm test --prefix backend
 npm test --prefix frontend
 npm run build --prefix frontend
 npm install --no-save @playwright/test@1.66.1
 npx playwright install chromium
 npx playwright test
-```
+~~~
 
-Stop local servers before E2E and use a disposable DB_FILE. The test creates a demo record. CI tests both services and packages artifacts on pushes and pull requests.
+Stop local servers before browser tests and use a disposable database. CI builds and tests both layers.
 
-## MVP boundaries
+## Sample scope
 
-Orders are reservations. Payment capture, shipping and customer checkout are outside this version. This is a single-server MVP with operator-provisioned access. Production use requires key lifecycle management, rate limits, backups and a data retention policy.
+Each deal has one contact and one next follow-up date. No email is sent and no payment is collected. This learning project uses operator-issued workspace keys. Add rate limits, credential rotation and backups before production use.
 
-[System spec](docs/system-spec.md) · [Architecture](docs/architecture.md) · [Database](docs/database.md) · [REST API](docs/api.md) · [License](LICENSE)
+**Demo timeline · October – December 2026.** The [sample records](backend/fixtures/deals.json) use fictional dates. Commits labeled Sample timeline have matching simulated author dates for the contribution calendar. Git retains the actual commit timestamps.
+
+[Specification](docs/system-spec.md) · [Architecture](docs/architecture.md) · [Database](docs/database.md) · [API](docs/api.md) · [License](LICENSE)

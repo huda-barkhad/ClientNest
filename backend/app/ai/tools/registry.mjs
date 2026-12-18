@@ -1,25 +1,28 @@
 import { check } from "../../core/security.mjs";
-import * as service from "../../modules/products/service.mjs";
-export const toolName = "get_catalog_and_orders";
+import { snapshot } from "../../services/workspace.mjs";
+export const toolName = "read_contact_deals";
 export function execute(user, name, args) {
   check(
     name === toolName &&
       args &&
       typeof args === "object" &&
       !Array.isArray(args) &&
-      Object.keys(args).length === 0,
+      !Object.keys(args).length,
     400,
-    "Unsupported tool or arguments",
+    "Unsupported tool",
   );
-  return (query) => {
-    const { metrics, rows, orders } = service.snapshot(user);
+  return (parentId) => {
+    const { rows, groups } = snapshot(user);
+    const group = groups.find((g) => g.id === parentId);
+    check(group, 404, "Unknown contact");
     return rows
-      .slice(0, 30)
+      .filter((r) => r.parentId === group.id)
+      .slice(-20)
       .map((row) => ({
-        ref: String(row.id),
         ...row,
-        workspaceMetrics: metrics,
-        orders: orders.filter((o) => o.product === row.id).slice(0, 3),
+        ref: String(row.id),
+        contact: group.title,
+        metrics: group.metrics,
       }));
   };
 }

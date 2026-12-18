@@ -1,26 +1,45 @@
-# REST v1
+# ClientNest REST API
 
-[OpenAPI contract](../backend/openapi.json) · Also available at /openapi.json
+[OpenAPI schema](../backend/openapi.json) · [Local schema](http://localhost:4000/openapi.json)
 
-Send Authorization with Bearer and a provisioned workspace key. Writes use JSON.
+Send a bearer workspace key in the Authorization header and JSON for writes. GET /health is public.
 
-| Method | Endpoint         | Purpose                           |
-| ------ | ---------------- | --------------------------------- |
-| GET    | /api/v1/products | Read workspace records and totals |
-| POST   | /api/v1/products | Add product                       |
-| POST   | /api/v1/ask      | Ask with scoped sources           |
-| PATCH  | /api/v1/products | Reserve one unit                  |
-| POST   | /api/v1/vision   | Preview an image draft            |
+| Method | Path | Action |
+|---|---|---|
+| GET | /api/v1/workspace | List records and metrics |
+| POST | /api/v1/contacts | Create contact |
+| POST | /api/v1/deals | Create deal |
+| PATCH | /api/v1/deals | Set status |
+| POST | /api/v1/ask | Ask about one contact |
 
-## Create example
+## Create a contact
 
-```json
+POST /api/v1/contacts
+
+~~~json
 {
-  "title": "Linen tote",
-  "price": "32.00",
-  "stock": "8",
-  "category": "Accessories"
+  "title": "Amina Ali",
+  "company": "Orchid Studio",
+  "email": "amina@example.com"
 }
-```
+~~~
 
-Invalid data returns 400, missing keys 401, restricted operations 403 and missing records 404. An unconfigured model returns 503. Health checks use GET /health.
+## Create a deal
+
+Use the returned createdId as parentId in POST /api/v1/deals.
+
+~~~json
+{
+  "title": "Website redesign",
+  "amount": "1200.00",
+  "followUp": "2026-11-10",
+  "notes": "Send a revised proposal.",
+  "parentId": 1
+}
+~~~
+
+## Status values
+
+Lead · Qualified · Proposal · Won · Lost
+
+PATCH /api/v1/deals accepts id and status. Missing credentials return 401, restricted actions 403 and unknown or foreign records 404.

@@ -1,5 +1,11 @@
 # Storage
 
-The server applies [001.sql](../backend/migrations/001.sql) on startup. Members store only key digests. Each products row has a workspace, ordered ID, UTC timestamp and validated JSON payload. A reservation and its stock decrement share a single immediate transaction.
+[SQLite schema](../backend/migrations/001.sql) initializes a new clientnest.sqlite file. Use a fresh DB_FILE for the sample. No legacy data is migrated automatically.
 
-History includes questions and answers. Plan retention before storing sensitive data. To revoke a member, remove the matching digest from members. The development configuration uses a single local SQLite file.
+- members maps a SHA-256 key digest to tenant and role.
+- contacts stores validated contact metadata.
+- deals references the tenant and contact together. The compound index supports tenant lookups.
+- seed_log prevents duplicate demo imports.
+- history records assistant exchanges by tenant and member.
+
+Back up the database before changing the schema.

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "CommerceAI",
+    "title": "ClientNest",
     "version": "1.0.0"
   },
   "security": [
@@ -18,42 +18,50 @@
     }
   },
   "paths": {
-    "/api/v1/products": {
+    "/api/v1/workspace": {
       "get": {
-        "summary": "Read workspace records and totals",
+        "summary": "List workspace data and metrics",
         "responses": {
           "200": {
             "description": "Success"
           },
+          "400": {
+            "description": "Invalid input"
+          },
           "401": {
-            "description": "Invalid workspace key"
+            "description": "Invalid key"
           },
           "403": {
-            "description": "Admin required"
+            "description": "Restricted operation"
+          },
+          "404": {
+            "description": "Not found"
           }
         }
-      },
+      }
+    },
+    "/api/v1/contacts": {
       "post": {
-        "summary": "Add product",
+        "summary": "Create contact",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["title", "price", "stock", "category"],
+                "required": ["title", "company", "email"],
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Amina Ali"
                   },
-                  "price": {
-                    "type": "string"
+                  "company": {
+                    "type": "string",
+                    "example": "Orchid Studio"
                   },
-                  "stock": {
-                    "type": "string"
-                  },
-                  "category": {
-                    "type": "string"
+                  "email": {
+                    "type": "string",
+                    "example": "amina@example.com"
                   }
                 }
               }
@@ -64,26 +72,99 @@
           "200": {
             "description": "Success"
           },
+          "400": {
+            "description": "Invalid input"
+          },
           "401": {
-            "description": "Invalid workspace key"
+            "description": "Invalid key"
           },
           "403": {
-            "description": "Admin required"
+            "description": "Restricted operation"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/deals": {
+      "post": {
+        "summary": "Add deal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "amount",
+                  "followUp",
+                  "notes",
+                  "parentId"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "example": "Website redesign"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "example": "1200.00"
+                  },
+                  "followUp": {
+                    "type": "string",
+                    "example": "2026-11-10"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "example": "Send a revised proposal."
+                  },
+                  "parentId": {
+                    "type": "integer",
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid key"
+          },
+          "403": {
+            "description": "Restricted operation"
+          },
+          "404": {
+            "description": "Not found"
           }
         }
       },
       "patch": {
-        "summary": "Reserve one unit",
+        "summary": "Update deal status",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id"],
+                "required": ["id", "status"],
                 "properties": {
                   "id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "Lost",
+                    "enum": ["Lead", "Qualified", "Proposal", "Won", "Lost"]
                   }
                 }
               }
@@ -94,28 +175,39 @@
           "200": {
             "description": "Success"
           },
+          "400": {
+            "description": "Invalid input"
+          },
           "401": {
-            "description": "Invalid workspace key"
+            "description": "Invalid key"
           },
           "403": {
-            "description": "Admin required"
+            "description": "Restricted operation"
+          },
+          "404": {
+            "description": "Not found"
           }
         }
       }
     },
     "/api/v1/ask": {
       "post": {
-        "summary": "Ask with scoped sources",
+        "summary": "Ask about a single contact",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["question"],
+                "required": ["parentId", "question"],
                 "properties": {
+                  "parentId": {
+                    "type": "integer",
+                    "example": 1
+                  },
                   "question": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Which opportunities should I follow up on?"
                   }
                 }
               }
@@ -126,43 +218,17 @@
           "200": {
             "description": "Success"
           },
-          "401": {
-            "description": "Invalid workspace key"
-          },
-          "403": {
-            "description": "Admin required"
-          }
-        }
-      }
-    },
-    "/api/v1/vision": {
-      "post": {
-        "summary": "Preview an image draft",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["image"],
-                "properties": {
-                  "image": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
+          "400": {
+            "description": "Invalid input"
           },
           "401": {
-            "description": "Invalid workspace key"
+            "description": "Invalid key"
           },
           "403": {
-            "description": "Admin required"
+            "description": "Restricted operation"
+          },
+          "404": {
+            "description": "Not found"
           }
         }
       }

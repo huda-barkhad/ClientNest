@@ -1,28 +1,106 @@
 # ClientNest
 
-**Customer relationship management SaaS**
+**Customer relationship management SaaS · JavaScript code samples**
 
-Organize client contacts, schedule follow-ups and track deals through the sales pipeline.
+![Client tests](https://github.com/huda-barkhad/ClientNest/actions/workflows/frontend-ci.yml/badge.svg) ![Backend tests](https://github.com/huda-barkhad/ClientNest/actions/workflows/backend-ci.yml/badge.svg)
 
-![Backend](https://github.com/huda-barkhad/ClientNest/actions/workflows/backend-ci.yml/badge.svg) ![Frontend](https://github.com/huda-barkhad/ClientNest/actions/workflows/frontend-ci.yml/badge.svg)
+Maintain a contact list, track sales opportunities and plan the next follow-up. The sample separates active pipeline value from won and lost deals, with one contact per opportunity.
 
-## Explore ClientNest
+This repository contains a headless JavaScript client and a Node.js REST API. The examples run from the command line. There are no web pages, CSS files or visual components.
 
-[Frontend](frontend/src/features/deals/) · [Backend](backend/app/) · [Controllers](backend/app/controllers/) · [Routes](backend/app/routes/) · [Models](backend/app/models/) · [Services](backend/app/services/) · [API reference](docs/api.md)
+[Client source](frontend/src/) · [Examples](frontend/examples/) · [Backend](backend/app/) · [Controllers](backend/app/controllers/) · [Routes](backend/app/routes/) · [OpenAPI](backend/openapi.json)
 
-**Follow a request**
+## Run the sample
 
-[routes/deals.mjs](backend/app/routes/deals.mjs) → [controllers/deals.mjs](backend/app/controllers/deals.mjs) → [services/deals.mjs](backend/app/services/deals.mjs) → [repositories/deals.mjs](backend/app/repositories/deals.mjs)
+Use Node.js 24 or later. Run the following from the repository root. The sample uses only built-in modules and fictional data. It does not require an install step, account, API key or server.
 
-## What you can do
+~~~sh
+npm run sample --prefix frontend
+~~~
 
-- Manage contacts by name, company and email.
-- Track opportunities from initial lead through proposal to Won or Lost.
-- Review due follow-ups, open pipeline value and closed sales in USD.
+The [offline script](frontend/examples/offline.mjs) reads twelve records across three contacts. It validates the data, groups records by parent ID and prints a JSON array. Here is the first object from that output.
 
-## Try it locally
+~~~json
+{
+  "contact": "Amina Ali",
+  "open": 2,
+  "pipelineCents": 125000,
+  "wonCents": 62500,
+  "due": [
+    "Website discovery",
+    "Landing page"
+  ]
+}
+~~~
 
-Install Node.js 24+ with npm. In one terminal, run the following from the project root.
+The report uses 1 December 2026 as the follow-up date. A deal due on that date appears in due unless the status is Won or Lost. Monetary values use cents.
+
+## Business rules
+
+1. A contact has a name, company and email. Each deal has an amount, one follow-up date and a note.
+2. Lead, Qualified and Proposal count toward the open pipeline. Won and Lost are closed states.
+3. The report returns active value, closed wins and a date-ordered list of follow-ups due today or earlier. It does not send messages.
+
+> Example: two open opportunities for $1,200 and $800 total $2,000. Mark the first Won and the second Lost. The open value falls to zero and the won total becomes $1,200.
+
+Allowed deal states are **Lead**, **Qualified**, **Proposal**, **Won**, **Lost**. The sample accepts any listed destination. The server validates each change and checks the caller’s workspace.
+
+## Follow a complete example
+
+A salesperson records a contact, opens a new opportunity and marks it won. The recorded amount moves from the open pipeline to the won total.
+
+The [client-to-API test](tests/client-api.test.mjs) runs this sequence against an in-memory database. It opens a temporary port and closes it when the test ends.
+
+~~~sh
+node --test tests/client-api.test.mjs
+~~~
+
+To issue real writes against a local test workspace, start the backend as described below. Set WORKSPACE_KEY in your process environment and save this snippet as a local .mjs file in the repository root. Every execution creates new records.
+
+~~~js
+import { connect } from "./frontend/src/index.mjs";
+
+const api = connect({ key: process.env.WORKSPACE_KEY });
+const parent = await api.createContact({
+  "title": "Amina Ali",
+  "company": "Orchid Studio",
+  "email": "amina@example.com"
+});
+const record = await api.addDeal({
+  parentId: parent.createdId,
+  ...{
+    "title": "Website discovery",
+    "followUp": "2026-10-02",
+    "amount": "250",
+    "notes": "Schedule a discovery call."
+  }
+});
+const result = await api.changeStatus({
+  id: record.createdId,
+  status: "Won"
+});
+console.log(result.groups.find(g => g.id === parent.createdId).metrics);
+~~~
+
+## Where to read the code
+
+| Question | Start here |
+| --- | --- |
+| How is a contact validated? | [Client validator](frontend/src/features/contacts/validate.mjs) and [API model](backend/app/models/contact.mjs) |
+| How are deals selected? | [Selectors](frontend/src/features/deals/selectors.mjs) |
+| Where is the pipeline report calculated? | [Client report](frontend/src/features/deals/pipeline.mjs) and [server metrics](backend/app/services/analytics.mjs) |
+| What happens after an API call? | [Client service](frontend/src/services/deals.mjs) and [workspace store](frontend/src/stores/workspace.mjs) |
+| How are database reads scoped? | [Repository](backend/app/repositories/deals.mjs) and [schema](backend/migrations/001.sql) |
+
+### Request path
+
+[Deal service](frontend/src/services/deals.mjs) → [router](backend/app/routes/index.mjs) → [controller](backend/app/controllers/deals.mjs) → [business service](backend/app/services/deals.mjs) → [SQLite repository](backend/app/repositories/deals.mjs)
+
+The API derives the workspace from the bearer key. A request body cannot select another workspace. Successful writes return a new snapshot. A failed write leaves the previous client snapshot untouched.
+
+## Run the API locally
+
+From the repository root, use a terminal to provision a disposable administrator key, seed the workspace and start the server.
 
 ~~~sh
 cd backend
@@ -31,48 +109,59 @@ npm run seed -- demo
 npm start
 ~~~
 
-Save the generated key privately. The optional seed imports three contacts and twelve deals once per workspace. In a second terminal, start the frontend from the project root.
+Keep the generated key private. The seed runs once per workspace and can be skipped to start empty. The default database is clientnest.sqlite in the backend working directory. The server binds to 127.0.0.1 on port 4000.
+
+In another terminal at the repository root, supply the key as WORKSPACE_KEY and run the read-only example.
 
 ~~~sh
-cd frontend
-npm ci
-npm run dev
+npm run live --prefix frontend
 ~~~
 
-Open [localhost:3000](http://localhost:3000) and enter the key. Use a fresh workspace name instead of demo for an empty workspace. To add a viewer, run npm run provision -- demo viewer inside backend.
+| Role | Permissions |
+| --- | --- |
+| Admin | Create contacts, add deals and change deal status. |
+| Viewer | Read workspace data and reports without changing records. |
 
-## Walkthrough
+Create a second key with npm run provision -- demo viewer from the backend directory. Use it to verify that a write returns HTTP 403.
 
-Create a contact and add a $1,200 opportunity. Move it to Proposal and then Won. Its value leaves the open pipeline and enters the won total.
+## REST endpoints
 
-## How it works
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /health | Check the server without credentials. |
+| GET | /api/v1/workspace | Read the current workspace and calculated metrics. |
+| POST | /api/v1/contacts | Create a contact and return its ID. |
+| POST | /api/v1/deals | Add a deal using parentId. |
+| PATCH | /api/v1/deals | Change a status using id and status. |
+| POST | /api/v1/ask | Ask a question about one contact. |
 
-| Layer | Implementation |
-|---|---|
-| UI | Next.js App Router, React, feature components |
-| API | Node.js REST, controllers, role checks, validation |
-| Storage | SQLite, tenant-scoped repositories, migrations |
-| Assistant | Optional OpenRouter integration with scoped citations |
-| Tests | Node test runner, Playwright, GitHub Actions |
+### Optional assistant
 
-Copy [backend/.env.example](backend/.env.example) to backend/.env for optional AI. Set OPENROUTER_API_KEY and AI_DEFAULT_MODEL. The server sends selected records and questions to OpenRouter only on request. Keep keys private and use fictional data.
+The ordinary report, state transitions and tests require no model. For an assistant request, copy [backend/.env.example](backend/.env.example) to backend/.env and configure OPENROUTER_API_KEY and AI_DEFAULT_MODEL. The backend sends selected workspace records and a question to OpenRouter. It validates returned reference IDs and stores the exchange locally. Use fictional records and never commit credentials.
 
-## Checks
+## Verify the project
 
 ~~~sh
-npm test --prefix backend
 npm test --prefix frontend
-npm run build --prefix frontend
-npm install --no-save @playwright/test@1.66.1
-npx playwright install chromium
-npx playwright test
+npm test --prefix backend
+node --test tests/client-api.test.mjs
 ~~~
 
-Stop local servers before browser tests and use a disposable database. CI builds and tests both layers.
+The client suite covers validation, reporting, denied requests and snapshot isolation. The API suite checks role boundaries, malformed inputs and workspace isolation. The integration test uses a real local HTTP server. [Client CI](.github/workflows/frontend-ci.yml) and [backend CI](.github/workflows/backend-ci.yml) run on pushes and pull requests.
 
-## Sample scope
+## Troubleshooting
 
-Each deal has one contact and one next follow-up date. No email is sent and no payment is collected. This learning project uses operator-issued workspace keys. Add rate limits, credential rotation and backups before production use.
+| Symptom | Check |
+| --- | --- |
+| Missing workspace key | Run the offline sample, or provide WORKSPACE_KEY to the live script. |
+| Connection refused | Start the API and check API_URL and PORT. |
+| HTTP 401 or 403 | Verify the key belongs to this database and has the required role. |
+| HTTP 404 on a record | Check the ID against the current workspace snapshot. |
+| Empty report | Seed the same workspace that issued the key, or add deals manually. |
+
+## Scope and sample data
+
+Each deal has one contact and one next follow-up date. No email is sent and no payment is collected. The sample uses operator-issued keys. Production use would require key rotation, rate limiting, backups and a retention policy.
 
 **Demo timeline · October – December 2026.** The [sample records](backend/fixtures/deals.json) use fictional dates. Commits labeled Sample timeline have matching simulated author dates for the contribution calendar. Git retains the actual commit timestamps.
 

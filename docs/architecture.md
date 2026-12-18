@@ -1,6 +1,6 @@
 # ClientNest architecture
 
-Next.js App Router → REST routes → authentication and JSON middleware → controllers → services → repositories → SQLite.
+JavaScript client → REST routes → authentication and JSON middleware → controllers → services → repositories → SQLite.
 
 The contact controller creates the parent. The deal service verifies membership before writing. Models validate the domain fields and analytics derives pipeline value and follow-up counts using UTC dates.
 
